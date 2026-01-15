@@ -1,0 +1,235 @@
+#===============================================================================
+#
+#    _   _ _____ ____  _   _ _        _
+#   | \ | | ____| __ )| | | | |      / \
+#   |  \| |  _| |  _ \| | | | |     / _ \
+#   | |\  | |___| |_) | |_| | |___ / ___ \
+#   |_| \_|_____|____/ \___/|_____/_/   \_\
+#
+#   NEBULA SQL SERVER - DOCKER COMPOSE
+#   UNLIMITED EDITION - FULL DEPLOYMENT STACK
+#
+#===============================================================================
+
+version: '3.8'
+
+services:
+  # ===== NEBULA SQL SERVER =====
+  nebula-sql:
+    image: mcr.microsoft.com/mssql/server:${SQL_TAG:-2022-latest}
+    container_name: nebula-sql
+    hostname: nebula-sql
+    restart: unless-stopped
+
+    # Environment configuration
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${SA_PASSWORD:-NebulaUnlimited2024!}
+      - MSSQL_PID=${SQL_EDITION:-Developer}
+      - MSSQL_AGENT_ENABLED=true
+      - MSSQL_MEMORY_LIMIT_MB=${MEMORY_LIMIT:-2048}
+      - TZ=${TIMEZONE:-UTC}
+
+    # Port mapping
+    ports:
+      - "${SQL_PORT:-1433}:1433"
+
+    # Volume mounts
+    volumes:
+      - nebula-data:/var/opt/mssql/data
+      - nebula-logs:/var/opt/mssql/log
+      - nebula-backups:/var/opt/mssql/backup
+      - nebula-secrets:/var/opt/mssql/secrets
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT_CONTAINER:-4G}
+        reservations:
+          memory: ${MEMORY_RESERVE:-2G}
+
+    # Health check
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools*/bin/sqlcmd -S localhost -U sa -P $${MSSQL_SA_PASSWORD} -Q 'SELECT 1' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    # Network configuration
+    networks:
+      - nebula-network
+
+    # Logging configuration
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  # ===== NEBULA BACKUP SERVICE =====
+  nebula-backup:
+    image: mcr.microsoft.com/mssql/server:${SQL_TAG:-2022-latest}
+    container_name: nebula-backup
+    profiles:
+      - backup
+    depends_on:
+      nebula-sql:
+        condition: service_healthy
+
+    environment:
+      - SA_PASSWORD=${SA_PASSWORD:-NebulaUnlimited2024!}
+      - SQL_SERVER=nebula-sql
+
+    volumes:
+      - nebula-backups:/backups
+      - ./scripts:/scripts:ro
+
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        echo "Nebula Backup Service Starting..."
+        /opt/mssql-tools*/bin/sqlcmd -S $$SQL_SERVER -U sa -P $$SA_PASSWORD \
+          -Q "BACKUP DATABASE [master] TO DISK = N'/backups/master_backup.bak' WITH FORMAT"
+        echo "Backup complete!"
+
+    networks:
+      - nebula-network
+
+  # ===== ADMINER (Database Management UI) =====
+  nebula-adminer:
+    image: adminer:latest
+    container_name: nebula-adminer
+    profiles:
+      - tools
+    restart: unless-stopped
+
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+
+    environment:
+      - ADMINER_DEFAULT_SERVER=nebula-sql
+      - ADMINER_DESIGN=nebula
+
+    depends_on:
+      - nebula-sql
+
+    networks:
+      - nebula-network
+
+  # ===== CLOUDBEAVER (Enterprise DB Manager) =====
+  nebula-cloudbeaver:
+    image: dbeaver/cloudbeaver:latest
+    container_name: nebula-cloudbeaver
+    profiles:
+      - tools
+    restart: unless-stopped
+
+    ports:
+      - "${CLOUDBEAVER_PORT:-8978}:8978"
+
+    volumes:
+      - cloudbeaver-data:/opt/cloudbeaver/workspace
+
+    depends_on:
+      - nebula-sql
+
+    networks:
+      - nebula-network
+
+  # ===== PROMETHEUS (Metrics Collection) =====
+  nebula-prometheus:
+    image: prom/prometheus:latest
+    container_name: nebula-prometheus
+    profiles:
+      - monitoring
+    restart: unless-stopped
+
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+
+    networks:
+      - nebula-network
+
+  # ===== GRAFANA (Metrics Visualization) =====
+  nebula-grafana:
+    image: grafana/grafana:latest
+    container_name: nebula-grafana
+    profiles:
+      - monitoring
+    restart: unless-stopped
+
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-nebula}
+      - GF_USERS_ALLOW_SIGN_UP=false
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+
+    depends_on:
+      - nebula-prometheus
+
+    networks:
+      - nebula-network
+
+# ===== NETWORKS =====
+networks:
+  nebula-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+# ===== VOLUMES =====
+volumes:
+  # Core SQL Server volumes
+  nebula-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${DATA_PATH:-/var/nebula/data}
+
+  nebula-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${LOGS_PATH:-/var/nebula/logs}
+
+  nebula-backups:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${BACKUP_PATH:-/var/nebula/backups}
+
+  nebula-secrets:
+    driver: local
+
+  # Tool volumes
+  cloudbeaver-data:
+    driver: local
+
+  # Monitoring volumes
+  prometheus-data:
+    driver: local
+
+  grafana-data:
+    driver: local

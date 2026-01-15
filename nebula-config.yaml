@@ -1,0 +1,240 @@
+#===============================================================================
+#
+#    _   _ _____ ____  _   _ _        _
+#   | \ | | ____| __ )| | | | |      / \
+#   |  \| |  _| |  _ \| | | | |     / _ \
+#   | |\  | |___| |_) | |_| | |___ / ___ \
+#   |_| \_|_____|____/ \___/|_____/_/   \_\
+#
+#   NEBULA SQL SERVER CONFIGURATION
+#   UNLIMITED EDITION - TRANSCENDENT MODE
+#
+#===============================================================================
+
+# ===== NEBULA CORE SETTINGS =====
+nebula:
+  version: "UNLIMITED"
+  edition: "Transcendent"
+  power_level: "Beyond God-Tier"
+
+# ===== SQL SERVER CONFIGURATION =====
+sql_server:
+  # Container settings
+  container:
+    name: "nebula-sql"
+    hostname: "nebula-sql"
+    restart_policy: "unless-stopped"
+
+  # Image configuration
+  image:
+    registry: "mcr.microsoft.com"
+    repository: "mssql/server"
+    tag: "2022-latest"
+    # Available tags: 2017-latest, 2019-latest, 2022-latest
+
+  # SQL Server edition
+  # Options: Developer, Express, Standard, Enterprise, Evaluation
+  edition: "Developer"
+
+  # Network settings
+  network:
+    port: 1433
+    host_port: 1433
+
+  # Memory configuration (in MB)
+  memory:
+    limit_mb: 2048
+    min_mb: 512
+
+  # SQL Server features
+  features:
+    agent_enabled: true
+    fulltext_enabled: true
+    polybase_enabled: false
+
+# ===== STORAGE CONFIGURATION =====
+storage:
+  # Base directory for all Nebula data
+  base_dir: "/var/nebula"
+
+  # Data files location
+  data:
+    host_path: "/var/nebula/data"
+    container_path: "/var/opt/mssql/data"
+
+  # Log files location
+  logs:
+    host_path: "/var/nebula/logs"
+    container_path: "/var/opt/mssql/log"
+
+  # Backup files location
+  backups:
+    host_path: "/var/nebula/backups"
+    container_path: "/var/opt/mssql/backup"
+    # Retention settings
+    retention:
+      enabled: true
+      max_backups: 10
+      max_age_days: 30
+
+# ===== SECURITY CONFIGURATION =====
+security:
+  # SA password settings
+  sa_password:
+    # If not specified, a random password will be generated
+    # value: "YourStrongPassword123!"
+
+    # Password requirements
+    min_length: 16
+    require_uppercase: true
+    require_lowercase: true
+    require_numbers: true
+    require_special: true
+
+  # Credentials storage
+  credentials:
+    file_path: "/var/nebula/.nebula-credentials"
+    permissions: "600"
+
+  # TLS/SSL settings
+  tls:
+    enabled: false
+    cert_path: ""
+    key_path: ""
+    force: false
+
+# ===== PERFORMANCE TUNING =====
+performance:
+  # CPU settings
+  cpu:
+    # Number of CPUs to allocate (0 = unlimited)
+    limit: 0
+    # CPU shares (relative weight)
+    shares: 1024
+
+  # I/O settings
+  io:
+    # Block IO weight (10-1000)
+    weight: 500
+
+  # SQL Server specific tuning
+  sql_tuning:
+    max_degree_of_parallelism: 0
+    cost_threshold_for_parallelism: 50
+    max_worker_threads: 0
+    optimize_for_ad_hoc_workloads: true
+
+# ===== MONITORING CONFIGURATION =====
+monitoring:
+  # Health check settings
+  health_check:
+    enabled: true
+    interval: "30s"
+    timeout: "10s"
+    retries: 3
+    start_period: "60s"
+
+  # Metrics collection
+  metrics:
+    enabled: false
+    port: 9090
+    path: "/metrics"
+
+  # Logging
+  logging:
+    driver: "json-file"
+    options:
+      max_size: "100m"
+      max_file: "5"
+
+# ===== BACKUP CONFIGURATION =====
+backup:
+  # Automatic backup settings
+  auto_backup:
+    enabled: false
+    schedule: "0 2 * * *"  # Daily at 2 AM
+    type: "full"  # full, differential, transaction_log
+
+  # Backup compression
+  compression:
+    enabled: true
+    algorithm: "default"
+
+  # Backup verification
+  verification:
+    enabled: true
+    checksum: true
+
+# ===== HIGH AVAILABILITY =====
+high_availability:
+  # Always On settings (Enterprise only)
+  always_on:
+    enabled: false
+    replica_count: 0
+
+  # Failover cluster settings
+  cluster:
+    enabled: false
+
+# ===== NEBULA THEME SETTINGS =====
+theme:
+  # Primary Color Palette
+  colors:
+    nebula_cyan: "#00E5FF"      # RGB(0, 229, 255) - Primary accent
+    cosmic_purple: "#A855F7"    # RGB(168, 85, 247) - Gradients, depth
+    stellar_pink: "#FF1493"     # RGB(255, 20, 147) - Vibrancy, emphasis
+    void_black: "#000000"       # RGB(0, 0, 0) - Background
+
+  # Gradient specification
+  gradient:
+    start: "#00E5FF"    # 0%
+    middle: "#A855F7"   # 50%
+    end: "#FF1493"      # 100%
+    direction: "90deg"
+
+  # CLI theme
+  cli:
+    animations_enabled: true
+    progress_style: "cosmic"
+    spinner_style: "planetary"
+
+# ===== ENVIRONMENT VARIABLES =====
+environment:
+  # These will be passed to the container
+  ACCEPT_EULA: "Y"
+  MSSQL_PID: "Developer"
+  MSSQL_AGENT_ENABLED: "true"
+  # Add custom environment variables here
+  # CUSTOM_VAR: "value"
+
+# ===== HOOKS =====
+hooks:
+  # Pre-installation hook
+  pre_install:
+    enabled: false
+    script: ""
+
+  # Post-installation hook
+  post_install:
+    enabled: false
+    script: ""
+
+  # Pre-upgrade hook
+  pre_upgrade:
+    enabled: false
+    script: ""
+
+  # Post-upgrade hook
+  post_upgrade:
+    enabled: false
+    script: ""
+
+  # Pre-backup hook
+  pre_backup:
+    enabled: false
+    script: ""
+
+  # Post-backup hook
+  post_backup:
+    enabled: false
+    script: ""
