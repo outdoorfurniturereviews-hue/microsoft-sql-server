@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nebula Keycaps - Premium Artisan Mechanical Keyboard Keycaps. Experience the cosmos at your fingertips.">
+    <title>Nebula Keycaps | Premium Artisan Mechanical Keyboard Keycaps</title>
+
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    <!-- Premium Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="css/main.css">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP with ScrollTrigger & ScrollSmoother -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor-wrapper">
+        <div class="cursor cursor-dot"></div>
+        <div class="cursor cursor-outline"></div>
+        <div class="cursor cursor-glow"></div>
+    </div>
+
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-inner">
+            <div class="preloader-nebula"></div>
+            <div class="preloader-content">
+                <div class="preloader-logo">
+                    <svg viewBox="0 0 100 100" class="preloader-svg">
+                        <defs>
+                            <linearGradient id="nebula-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea"/>
+                                <stop offset="50%" style="stop-color:#764ba2"/>
+                                <stop offset="100%" style="stop-color:#f093fb"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="preloader-circle" cx="50" cy="50" r="45" fill="none" stroke="url(#nebula-gradient)" stroke-width="2"/>
+                    </svg>
+                    <span class="preloader-text">NEBULA</span>
+                </div>
+                <div class="preloader-progress">
+                    <div class="preloader-bar"></div>
+                </div>
+                <div class="preloader-percentage">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WebGL Canvas Container -->
+    <canvas id="webgl-canvas" class="webgl-canvas"></canvas>
+
+    <!-- Navigation -->
+    <header class="header" id="header">
+        <nav class="nav">
+            <a href="#" class="nav-logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" class="logo-svg">
+                        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                        <circle cx="20" cy="20" r="8" fill="currentColor" opacity="0.3"/>
+                        <circle cx="20" cy="20" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <span class="logo-text">NEBULA</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#collections" class="nav-link" data-hover="Collections">Collections</a></li>
+                <li><a href="#about" class="nav-link" data-hover="About">About</a></li>
+                <li><a href="#gallery" class="nav-link" data-hover="Gallery">Gallery</a></li>
+                <li><a href="#contact" class="nav-link" data-hover="Contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="nav-cart" aria-label="Shopping Cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <span class="cart-count">0</span>
+                </button>
+                <button class="nav-menu-toggle" aria-label="Toggle Menu">
+                    <span class="menu-line"></span>
+                    <span class="menu-line"></span>
+                    <span class="menu-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <div class="mobile-menu-bg"></div>
+        <div class="mobile-menu-content">
+            <ul class="mobile-nav-links">
+                <li><a href="#collections" class="mobile-nav-link">Collections</a></li>
+                <li><a href="#about" class="mobile-nav-link">About</a></li>
+                <li><a href="#gallery" class="mobile-nav-link">Gallery</a></li>
+                <li><a href="#contact" class="mobile-nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <main class="main-wrapper" id="smooth-wrapper">
+        <div class="smooth-content" id="smooth-content">
+
+            <!-- Hero Section -->
+            <section class="hero" id="hero">
+                <div class="hero-bg-layers">
+                    <div class="hero-gradient-1"></div>
+                    <div class="hero-gradient-2"></div>
+                    <div class="hero-noise"></div>
+                </div>
+
+                <div class="hero-content">
+                    <div class="hero-text-wrapper">
+                        <div class="hero-badge">
+                            <span class="badge-dot"></span>
+                            <span class="badge-text">Premium Artisan Collection</span>
+                        </div>
+
+                        <h1 class="hero-title">
+                            <span class="title-line title-line-1">
+                                <span class="title-word" data-splitting>THE</span>
+                                <span class="title-word title-accent" data-splitting>COSMOS</span>
+                            </span>
+                            <span class="title-line title-line-2">
+                                <span class="title-word" data-splitting>AT YOUR</span>
+                            </span>
+                            <span class="title-line title-line-3">
+                                <span class="title-word title-gradient" data-splitting>FINGERTIPS</span>
+                            </span>
+                        </h1>
+
+                        <p class="hero-description">
+                            Handcrafted artisan keycaps inspired by the infinite beauty of nebulae.
+                            Each piece is a unique cosmic journey, meticulously designed to transform
+                            your mechanical keyboard into a celestial masterpiece.
+                        </p>
+
+                        <div class="hero-cta-group">
+                            <a href="#collections" class="btn btn-primary">
+                                <span class="btn-text">Explore Collection</span>
+                                <span class="btn-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </span>
+                                <span class="btn-shine"></span>
+                            </a>
+                            <a href="#about" class="btn btn-secondary">
+                                <span class="btn-text">Our Story</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 3D Keycap Stack Container -->
+                    <div class="hero-visual">
+                        <div class="keycap-stack-container" id="keycap-stack">
+                            <canvas id="keycap-canvas"></canvas>
+                        </div>
+                        <div class="hero-visual-glow"></div>
+                    </div>
+                </div>
+
+                <!-- Scroll Indicator -->
+                <div class="scroll-indicator">
+                    <div class="scroll-line"></div>
+                    <span class="scroll-text">Scroll to Explore</span>
+                </div>
+
+                <!-- Floating Elements -->
+                <div class="hero-particles" id="hero-particles"></div>
+            </section>
+
+            <!-- Featured Section with Horizontal Scroll -->
+            <section class="featured" id="featured">
+                <div class="section-header">
+                    <span class="section-label">Featured</span>
+                    <h2 class="section-title">
+                        <span class="title-reveal">Cosmic</span>
+                        <span class="title-reveal">Creations</span>
+                    </h2>
+                </div>
+
+                <div class="featured-track-wrapper">
+                    <div class="featured-track" id="featured-track">
+                        <div class="featured-card" data-speed="0.9">
+                            <div class="card-image">
+                                <div class="card-image-inner" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <div class="card-3d-element"></div>
+                                </div>
+                                <div class="card-overlay"></div>
+                            </div>
+                            <div class="card-content">
+                                <span class="card-category">Artisan</span>
+                                <h3 class="card-title">Orion's Belt</h3>
+                                <p class="card-price">$89.00</p>
+                            </div>
+                        </div>
+
+                        <div class="featured-card" data-speed="1.1">
+                            <div class="card-image">
+                                <div class="card-image-inner" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <div class="card-3d-element"></div>
+                                </div>
+                                <div class="card-overlay"></div>
+                            </div>
+                            <div class="card-content">
+                                <span class="card-category">Limited Edition</span>
+                                <h3 class="card-title">Rosette Nebula</h3>
+                                <p class="card-price">$129.00</p>
+                            </div>
+                        </div>
+
+                        <div class="featured-card" data-speed="0.95">
+                            <div class="card-image">
+                                <div class="card-image-inner" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <div class="card-3d-element"></div>
+                                </div>
+                                <div class="card-overlay"></div>
+                            </div>
+                            <div class="card-content">
+                                <span class="card-category">Artisan</span>
+                                <h3 class="card-title">Carina Nebula</h3>
+                                <p class="card-price">$99.00</p>
+                            </div>
+                        </div>
+
+                        <div class="featured-card" data-speed="1.05">
+                            <div class="card-image">
+                                <div class="card-image-inner" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                    <div class="card-3d-element"></div>
+                                </div>
+                                <div class="card-overlay"></div>
+                            </div>
+                            <div class="card-content">
+                                <span class="card-category">Premium</span>
+                                <h3 class="card-title">Helix Nebula</h3>
+                                <p class="card-price">$149.00</p>
+                            </div>
+                        </div>
+
+                        <div class="featured-card" data-speed="0.92">
+                            <div class="card-image">
+                                <div class="card-image-inner" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                                    <div class="card-3d-element"></div>
+                                </div>
+                                <div class="card-overlay"></div>
+                            </div>
+                            <div class="card-content">
+                                <span class="card-category">Artisan</span>
+                                <h3 class="card-title">Pillars of Creation</h3>
+                                <p class="card-price">$179.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Collections Section -->
+            <section class="collections" id="collections">
+                <div class="container">
+                    <div class="section-header section-header-center">
+                        <span class="section-label">Collections</span>
+                        <h2 class="section-title">
+                            <span class="title-reveal">Explore the</span>
+                            <span class="title-reveal">Universe</span>
+                        </h2>
+                        <p class="section-description">
+                            Each collection tells a unique cosmic story, crafted with precision and passion
+                        </p>
+                    </div>
+
+                    <div class="collections-grid">
+                        <div class="collection-item collection-large" data-collection="nebula">
+                            <div class="collection-bg">
+                                <div class="collection-gradient" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);"></div>
+                                <div class="collection-particles"></div>
+                            </div>
+                            <div class="collection-content">
+                                <span class="collection-tag">12 Keycaps</span>
+                                <h3 class="collection-title">Nebula Series</h3>
+                                <p class="collection-desc">Deep space artisan keycaps inspired by the most beautiful nebulae in our galaxy</p>
+                                <a href="#" class="collection-link">
+                                    <span>View Collection</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </a>
+                            </div>
+                            <div class="collection-hover-effect"></div>
+                        </div>
+
+                        <div class="collection-item" data-collection="galaxy">
+                            <div class="collection-bg">
+                                <div class="collection-gradient" style="background: linear-gradient(135deg, #2d1b69 0%, #11998e 100%);"></div>
+                            </div>
+                            <div class="collection-content">
+                                <span class="collection-tag">8 Keycaps</span>
+                                <h3 class="collection-title">Galaxy Core</h3>
+                                <p class="collection-desc">Swirling cosmic patterns</p>
+                                <a href="#" class="collection-link">
+                                    <span>Explore</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="collection-item" data-collection="aurora">
+                            <div class="collection-bg">
+                                <div class="collection-gradient" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                            </div>
+                            <div class="collection-content">
+                                <span class="collection-tag">6 Keycaps</span>
+                                <h3 class="collection-title">Aurora Dreams</h3>
+                                <p class="collection-desc">Northern lights inspiration</p>
+                                <a href="#" class="collection-link">
+                                    <span>Explore</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="collection-item collection-wide" data-collection="stellar">
+                            <div class="collection-bg">
+                                <div class="collection-gradient" style="background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #667eea 100%);"></div>
+                            </div>
+                            <div class="collection-content">
+                                <span class="collection-tag">New Release</span>
+                                <h3 class="collection-title">Stellar Void</h3>
+                                <p class="collection-desc">The darkness between stars, captured in resin</p>
+                                <a href="#" class="collection-link">
+                                    <span>View Collection</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Infinite Scroll Gallery -->
+            <section class="gallery" id="gallery">
+                <div class="gallery-header">
+                    <span class="section-label">Gallery</span>
+                    <h2 class="section-title">
+                        <span class="title-reveal">Infinite</span>
+                        <span class="title-reveal">Cosmos</span>
+                    </h2>
+                </div>
+
+                <div class="infinite-scroll-container" id="infinite-scroll">
+                    <div class="scroll-track scroll-track-1" data-direction="left" data-speed="0.5">
+                        <div class="scroll-content">
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #fa709a, #fee140);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #d299c2, #fef9d7);"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="scroll-track scroll-track-2" data-direction="right" data-speed="0.4">
+                        <div class="scroll-content">
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #89f7fe, #66a6ff);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #cd9cf2, #f6f3ff);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #c1dfc4, #deecdd);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #f794a4, #fdd6bd);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #64b3f4, #c2e59c);"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="scroll-track scroll-track-3" data-direction="left" data-speed="0.6">
+                        <div class="scroll-content">
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #232526, #414345);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #8360c3, #2ebf91);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #f2709c, #ff9472);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #1a2980, #26d0ce);"></div></div>
+                            <div class="gallery-item"><div class="gallery-item-inner" style="background: linear-gradient(135deg, #c33764, #1d2671);"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-cta">
+                    <a href="#" class="btn btn-outline">
+                        <span class="btn-text">View Full Gallery</span>
+                        <span class="btn-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section class="about" id="about">
+                <div class="container">
+                    <div class="about-grid">
+                        <div class="about-visual">
+                            <div class="about-image-stack">
+                                <div class="about-image about-image-1">
+                                    <div class="image-placeholder" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                                </div>
+                                <div class="about-image about-image-2">
+                                    <div class="image-placeholder" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                                </div>
+                                <div class="about-image about-image-3">
+                                    <div class="image-placeholder" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                                </div>
+                            </div>
+                            <div class="about-floating-elements">
+                                <div class="floating-element fe-1"></div>
+                                <div class="floating-element fe-2"></div>
+                                <div class="floating-element fe-3"></div>
+                            </div>
+                        </div>
+
+                        <div class="about-content">
+                            <span class="section-label">Our Story</span>
+                            <h2 class="section-title">
+                                <span class="title-reveal">Crafting</span>
+                                <span class="title-reveal">Cosmic Art</span>
+                            </h2>
+
+                            <div class="about-text">
+                                <p class="about-lead">
+                                    Born from a passion for mechanical keyboards and the infinite beauty of space,
+                                    Nebula Keycaps creates artisan pieces that transform your typing experience into
+                                    a journey through the cosmos.
+                                </p>
+                                <p>
+                                    Each keycap is meticulously handcrafted using premium resin techniques,
+                                    capturing the swirling colors and ethereal glow of distant nebulae.
+                                    We spend countless hours perfecting every detail, ensuring that each piece
+                                    is not just a keycap, but a miniature universe at your fingertips.
+                                </p>
+                            </div>
+
+                            <div class="about-stats">
+                                <div class="stat-item">
+                                    <span class="stat-number" data-count="5000">0</span>
+                                    <span class="stat-label">Keycaps Crafted</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number" data-count="50">0</span>
+                                    <span class="stat-label">Unique Designs</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number" data-count="30">0</span>
+                                    <span class="stat-label">Countries Shipped</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonials Section -->
+            <section class="testimonials" id="testimonials">
+                <div class="container">
+                    <div class="section-header section-header-center">
+                        <span class="section-label">Reviews</span>
+                        <h2 class="section-title">
+                            <span class="title-reveal">What Collectors</span>
+                            <span class="title-reveal">Are Saying</span>
+                        </h2>
+                    </div>
+
+                    <div class="testimonials-carousel">
+                        <div class="testimonial-track">
+                            <div class="testimonial-card">
+                                <div class="testimonial-stars">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <p class="testimonial-text">"Absolutely stunning work. The depth and color in these keycaps is unlike anything I've seen. Every time I look at my keyboard, I'm transported to another galaxy."</p>
+                                <div class="testimonial-author">
+                                    <div class="author-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                                    <div class="author-info">
+                                        <span class="author-name">Alex Chen</span>
+                                        <span class="author-title">Mechanical Keyboard Enthusiast</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="testimonial-card">
+                                <div class="testimonial-stars">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <p class="testimonial-text">"The quality is impeccable. These aren't just keycaps, they're art pieces. The resin work captures light beautifully and the attention to detail is remarkable."</p>
+                                <div class="testimonial-author">
+                                    <div class="author-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
+                                    <div class="author-info">
+                                        <span class="author-name">Sarah Mitchell</span>
+                                        <span class="author-title">Tech Reviewer</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="testimonial-card">
+                                <div class="testimonial-stars">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <p class="testimonial-text">"I've collected artisan keycaps for years, and Nebula's work stands out. The cosmic themes are executed flawlessly. My Pillars of Creation cap is my most prized piece."</p>
+                                <div class="testimonial-author">
+                                    <div class="author-avatar" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
+                                    <div class="author-info">
+                                        <span class="author-name">Marcus Wong</span>
+                                        <span class="author-title">Artisan Collector</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Newsletter Section -->
+            <section class="newsletter" id="newsletter">
+                <div class="newsletter-bg">
+                    <div class="newsletter-gradient"></div>
+                    <div class="newsletter-particles" id="newsletter-particles"></div>
+                </div>
+                <div class="container">
+                    <div class="newsletter-content">
+                        <span class="section-label">Stay Connected</span>
+                        <h2 class="newsletter-title">
+                            <span class="title-reveal">Join the</span>
+                            <span class="title-reveal">Cosmic Journey</span>
+                        </h2>
+                        <p class="newsletter-desc">
+                            Subscribe for exclusive drops, early access, and cosmic inspiration delivered to your inbox.
+                        </p>
+                        <form class="newsletter-form" id="newsletter-form">
+                            <div class="form-group">
+                                <input type="email" placeholder="Enter your email" class="form-input" required>
+                                <button type="submit" class="btn btn-primary">
+                                    <span class="btn-text">Subscribe</span>
+                                    <span class="btn-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="5" y1="12" x2="19" y2="12"/>
+                                            <polyline points="12 5 19 12 12 19"/>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section class="contact" id="contact">
+                <div class="container">
+                    <div class="contact-grid">
+                        <div class="contact-info">
+                            <span class="section-label">Get in Touch</span>
+                            <h2 class="section-title">
+                                <span class="title-reveal">Let's Create</span>
+                                <span class="title-reveal">Something Cosmic</span>
+                            </h2>
+                            <p class="contact-desc">
+                                Have questions about our keycaps or interested in custom commissions?
+                                We'd love to hear from you.
+                            </p>
+
+                            <div class="contact-details">
+                                <div class="contact-item">
+                                    <div class="contact-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                            <polyline points="22,6 12,13 2,6"/>
+                                        </svg>
+                                    </div>
+                                    <div class="contact-text">
+                                        <span class="contact-label">Email</span>
+                                        <a href="mailto:hello@nebulakeycaps.com">hello@nebulakeycaps.com</a>
+                                    </div>
+                                </div>
+
+                                <div class="contact-item">
+                                    <div class="contact-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                            <circle cx="12" cy="10" r="3"/>
+                                        </svg>
+                                    </div>
+                                    <div class="contact-text">
+                                        <span class="contact-label">Location</span>
+                                        <span>San Francisco, CA</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="social-links">
+                                <a href="#" class="social-link" aria-label="Instagram">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                                    </svg>
+                                </a>
+                                <a href="#" class="social-link" aria-label="Twitter">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" class="social-link" aria-label="Discord">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="contact-form-wrapper">
+                            <form class="contact-form" id="contact-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Name</label>
+                                        <input type="text" class="form-input" placeholder="Your name" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-input" placeholder="your@email.com" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Subject</label>
+                                    <select class="form-input form-select">
+                                        <option value="">Select a topic</option>
+                                        <option value="general">General Inquiry</option>
+                                        <option value="custom">Custom Commission</option>
+                                        <option value="wholesale">Wholesale</option>
+                                        <option value="support">Support</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Message</label>
+                                    <textarea class="form-input form-textarea" placeholder="Tell us about your project..." rows="5" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-full">
+                                    <span class="btn-text">Send Message</span>
+                                    <span class="btn-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="22" y1="2" x2="11" y2="13"/>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-bg">
+                    <div class="footer-gradient"></div>
+                </div>
+                <div class="container">
+                    <div class="footer-grid">
+                        <div class="footer-brand">
+                            <a href="#" class="footer-logo">
+                                <div class="logo-icon">
+                                    <svg viewBox="0 0 40 40" class="logo-svg">
+                                        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                        <circle cx="20" cy="20" r="8" fill="currentColor" opacity="0.3"/>
+                                        <circle cx="20" cy="20" r="3" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <span class="logo-text">NEBULA</span>
+                            </a>
+                            <p class="footer-desc">
+                                Crafting cosmic keycaps that transform your keyboard into a celestial masterpiece.
+                            </p>
+                        </div>
+
+                        <div class="footer-links">
+                            <h4 class="footer-title">Shop</h4>
+                            <ul>
+                                <li><a href="#">All Collections</a></li>
+                                <li><a href="#">Nebula Series</a></li>
+                                <li><a href="#">Galaxy Core</a></li>
+                                <li><a href="#">Limited Editions</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="footer-links">
+                            <h4 class="footer-title">Company</h4>
+                            <ul>
+                                <li><a href="#">About Us</a></li>
+                                <li><a href="#">Our Process</a></li>
+                                <li><a href="#">Press Kit</a></li>
+                                <li><a href="#">Careers</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="footer-links">
+                            <h4 class="footer-title">Support</h4>
+                            <ul>
+                                <li><a href="#">FAQ</a></li>
+                                <li><a href="#">Shipping</a></li>
+                                <li><a href="#">Returns</a></li>
+                                <li><a href="#">Contact</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="footer-bottom">
+                        <p class="copyright">&copy; 2025 Nebula Keycaps. All rights reserved.</p>
+                        <div class="footer-legal">
+                            <a href="#">Privacy Policy</a>
+                            <a href="#">Terms of Service</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/smooth-scroll.js"></script>
+    <script src="js/cursor.js"></script>
+    <script src="js/webgl-nebula.js"></script>
+    <script src="js/keycap-stack.js"></script>
+    <script src="js/infinite-scroll.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
